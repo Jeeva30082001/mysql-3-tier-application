@@ -1,0 +1,22 @@
+version: "3.8"
+services:
+  backend:
+    image: node:18
+    container_name: backend_app
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: ["node", "index.js"]
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_HOST=mydb.xxxxxx.us-east-1.rds.amazonaws.com
+      - DB_USER=admin
+      - DB_PASSWORD=YourPassword
+      - DB_NAME=mydatabase
+    networks:
+      - backend_network
+
+networks:
+  backend_network:
+    driver: bridge

@@ -1,0 +1,17 @@
+{
+  "name": "todo-mysql",
+  "version": "1.0.0",
+  "description": "Simple Todo API connected to AWS RDS MySQL",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.0",
+    "mysql2": "^3.9.0"
+  }
+}

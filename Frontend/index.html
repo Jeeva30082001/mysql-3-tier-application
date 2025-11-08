@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo App (MySQL-RDS)</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 2rem auto;
+        background-color: #f9f9f9;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+      input,
+      button {
+        padding: 0.5rem;
+        margin: 0.2rem;
+        font-size: 1rem;
+      }
+      button {
+        cursor: pointer;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        padding: 0.5rem 0;
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid #ddd;
+      }
+      .delete-btn {
+        background: red;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        padding: 0.3rem 0.6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Todo List (MySQL - AWS RDS)</h1>
+
+    <div style="text-align:center;">
+      <input type="text" id="taskInput" placeholder="Enter new task" />
+      <button id="addBtn">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <script>
+      // ✅ Replace with your backend PRIVATE IP (VM2) or use reverse proxy `/api`
+      const backendUrl = "http://107.22.114.48:3000"; // ← update with backend private IP
+
+      const taskListEl = document.getElementById("taskList");
+      const taskInput = document.getElementById("taskInput");
+      const addBtn = document.getElementById("addBtn");
+
+      // Load all tasks
+      async function loadTasks() {
+        try {
+          const res = await fetch(`${backendUrl}/`);
+          const tasks = await res.json();
+          taskListEl.innerHTML = "";
+          if (tasks.length === 0) {
+            taskListEl.innerHTML = "<li>No tasks found</li>";
+          } else {
+            tasks.forEach((task) => {
+              const li = document.createElement("li");
+              li.textContent = task.task;
+              const delBtn = document.createElement("button");
+              delBtn.textContent = "Delete";
+              delBtn.className = "delete-btn";
+              delBtn.onclick = () => deleteTask(task.id);
+              li.appendChild(delBtn);
+              taskListEl.appendChild(li);
+            });
+          }
+        } catch (err) {
+          console.error("Failed to load tasks", err);
+          taskListEl.innerHTML =
+            "<li style='color:red;'>Failed to load tasks. Check backend connection.</li>";
+        }
+      }
+
+      // Add new task
+      async function addTask() {
+        const task = taskInput.value.trim();
+        if (!task) return alert("Please enter a task!");
+        try {
+          const res = await fetch(`${backendUrl}/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ task }),
+          });
+          await res.json();
+          taskInput.value = "";
+          loadTasks();
+        } catch (err) {
+          console.error("Failed to add task", err);
+          alert("Error adding task.");
+        }
+      }
+
+      // Delete task
+      async function deleteTask(id) {
+        try {
+          const res = await fetch(`${backendUrl}/`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id }),
+          });
+          await res.json();
+          loadTasks();
+        } catch (err) {
+          console.error("Failed to delete task", err);
+          alert("Error deleting task.");
+        }
+      }
+
+      addBtn.addEventListener("click", addTask);
+      window.addEventListener("DOMContentLoaded", loadTasks);
+    </script>
+  </body>
+</html>
