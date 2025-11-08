@@ -10,9 +10,9 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - DB_HOST=mydb.xxxxxx.us-east-1.rds.amazonaws.com
+      - DB_HOST=database-1.cq94ysg0m9ji.us-east-1.rds.amazonaws.com
       - DB_USER=admin
-      - DB_PASSWORD=YourPassword
+      - DB_PASSWORD=admin123
       - DB_NAME=mydatabase
     networks:
       - backend_network
